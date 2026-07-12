@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Calculator</title>
+<style>
+ 
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Arial, sans-serif;
+ 
+    /* cream background with dot grid, same as portfolio */
+    background-color: #f3f2ec;
+    background-image: radial-gradient(#00000022 1.5px, transparent 1.5px);
+    background-size: 22px 22px;
+  }
+ 
+  .calculator {
+    width: 300px;
+    background: #fbfbf7;
+    border: 1.5px solid #17190f22;
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+  }
+ 
+  .screen {
+    background: #dcecb0;
+    border: 1px solid #17190f18;
+    border-radius: 16px;
+    padding: 20px 16px;
+    margin-bottom: 16px;
+    text-align: right;
+  }
+ 
+  .previous {
+    font-size: 14px;
+    color: #5c7d2b;
+    min-height: 16px;
+  }
+ 
+  .current {
+    font-size: 36px;
+    font-weight: bold;
+    color: #17190f;
+    word-wrap: break-word;
+  }
+ 
+  .buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+ 
+  button {
+    padding: 16px 0;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 999px;
+    border: 1.5px solid #17190f;
+    background: #ffffff;
+    color: #17190f;
+    cursor: pointer;
+    transition: translate 0.1s ease;
+  }
+ 
+  button:hover {
+    background: #f0f0e8;
+    translate: 0 -2px;
+  }
+ 
+  button:active {
+    translate: 0 1px;
+  }
+ 
+  .operator {
+    background: #dcecb0;
+    color: #5c7d2b;
+    border-color: #5c7d2b;
+  }
+ 
+  .equals {
+    background: #7ba33e;
+    border-color: #5c7d2b;
+    color: #ffffff;
+    grid-column: span 2;
+  }
+ 
+  .zero {
+    grid-column: span 2;
+  }
+ 
+</style>
+</head>
+<body>
+ 
+  <div class="calculator">
+ 
+    <div class="screen">
+      <div class="previous" id="previous"></div>
+      <div class="current" id="current">0</div>
+    </div>
+ 
+    <div class="buttons">
+      <button onclick="clearAll()">AC</button>
+      <button onclick="negate()">±</button>
+      <button onclick="percent()">%</button>
+      <button class="operator" onclick="chooseOperator('/')">÷</button>
+ 
+      <button onclick="inputNumber('7')">7</button>
+      <button onclick="inputNumber('8')">8</button>
+      <button onclick="inputNumber('9')">9</button>
+      <button class="operator" onclick="chooseOperator('*')">×</button>
+ 
+      <button onclick="inputNumber('4')">4</button>
+      <button onclick="inputNumber('5')">5</button>
+      <button onclick="inputNumber('6')">6</button>
+      <button class="operator" onclick="chooseOperator('-')">−</button>
+ 
+      <button onclick="inputNumber('1')">1</button>
+      <button onclick="inputNumber('2')">2</button>
+      <button onclick="inputNumber('3')">3</button>
+      <button class="operator" onclick="chooseOperator('+')">+</button>
+ 
+      <button class="zero" onclick="inputNumber('0')">0</button>
+      <button onclick="inputNumber('.')">.</button>
+      <button class="equals" onclick="calculate()">=</button>
+    </div>
+ 
+  </div>
+ 
+<script>
+ 
+  let current = "0";
+  let previous = "";
+  let operator = "";
+  let resetNext = true;
+ 
+  const currentEl = document.getElementById("current");
+  const previousEl = document.getElementById("previous");
+ 
+  function updateScreen() {
+    currentEl.textContent = current;
+    previousEl.textContent = previous ? previous + " " + operator : "";
+  }
+ 
+  function inputNumber(num) {
+    if (resetNext) {
+      current = num === "." ? "0." : num;
+      resetNext = false;
+    } else {
+      if (num === "." && current.includes(".")) return;
+      current = current === "0" && num !== "." ? num : current + num;
+    }
+    updateScreen();
+  }
+ 
+  function clearAll() {
+    current = "0";
+    previous = "";
+    operator = "";
+    resetNext = true;
+    updateScreen();
+  }
+ 
+  function negate() {
+    current = (parseFloat(current) * -1).toString();
+    updateScreen();
+  }
+ 
+  function percent() {
+    current = (parseFloat(current) / 100).toString();
+    updateScreen();
+  }
+ 
+  function chooseOperator(op) {
+    if (operator && !resetNext) {
+      calculate();
+    }
+    previous = current;
+    operator = op;
+    resetNext = true;
+    updateScreen();
+  }
+ 
+  function calculate() {
+    if (!operator) return;
+    let a = parseFloat(previous);
+    let b = parseFloat(current);
+    let result = 0;
+ 
+    if (operator === "+") result = a + b;
+    if (operator === "-") result = a - b;
+    if (operator === "*") result = a * b;
+    if (operator === "/") result = b === 0 ? "Error" : a / b;
+ 
+    current = result.toString();
+    operator = "";
+    previous = "";
+    resetNext = true;
+    updateScreen();
+  }
+ 
+</script>
+ 
+</body>
+</html>
+ 
